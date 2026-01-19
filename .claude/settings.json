@@ -1,0 +1,44 @@
+{
+  "hooks": {
+    "preToolCall": [
+      {
+        "tool": "Write",
+        "command": "echo 'Writing file: $FILE_PATH'"
+      },
+      {
+        "tool": "Edit",
+        "command": "echo 'Editing file: $FILE_PATH'"
+      }
+    ],
+    "postToolCall": [
+      {
+        "tool": "Write",
+        "command": "if [[ -f .context/current.md ]]; then echo \"$(date '+%Y-%m-%d %H:%M:%S') - Wrote: $FILE_PATH\" >> .context/activity.log; fi"
+      },
+      {
+        "tool": "Edit",
+        "command": "if [[ -f .context/current.md ]]; then echo \"$(date '+%Y-%m-%d %H:%M:%S') - Edited: $FILE_PATH\" >> .context/activity.log; fi"
+      },
+      {
+        "tool": "Bash",
+        "matcher": "pytest|npm test|cargo test",
+        "command": "echo \"$(date '+%Y-%m-%d %H:%M:%S') - Ran tests\" >> .context/activity.log 2>/dev/null || true"
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Grep(**)",
+      "Glob(**)",
+      "Edit(.context/**)",
+      "Write(.context/**)"
+    ],
+    "deny": [
+      "Write(.env*)",
+      "Edit(.env*)",
+      "Bash(rm -rf *)",
+      "Bash(*sudo*)"
+    ]
+  }
+}
